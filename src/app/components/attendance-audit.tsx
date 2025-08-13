@@ -19,14 +19,18 @@ const employeeMap = new Map(employees.map((e) => [e.id, e.name]));
 
 export default function AttendanceAudit() {
   const { toast } = useToast();
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: subDays(new Date(), 29),
-    to: new Date(),
-  });
+  const [date, setDate] = React.useState<DateRange | undefined>(undefined);
   const [selectedEmployee, setSelectedEmployee] = React.useState<string>("all");
   const [flags, setFlags] = React.useState<AttendanceAuditFlagsOutput['flags']>([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [hasAudited, setHasAudited] = React.useState(false);
+
+  React.useEffect(() => {
+    setDate({
+      from: subDays(new Date(), 29),
+      to: new Date(),
+    });
+  }, []);
 
   const handleAudit = async () => {
     if (!date?.from || !date?.to) {

@@ -48,17 +48,31 @@ export const attendanceRecords: AttendanceRecord[] = [];
 expectedAttendance.forEach(expected => {
   const { employeeId, date } = expected;
   const recordDate = new Date(date);
-  const randomNumber = Math.random();
+  
+  // Use a deterministic random number based on date and employee to avoid hydration issues
+  const pseudoRandom = (seed: number) => {
+      let h = 1779033703 ^ seed;
+      h = Math.imul(h ^ (h >>> 16), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const seed = recordDate.getTime() + parseInt(employeeId.replace('E',''));
+  const randomNumber = pseudoRandom(seed);
+
 
   // 80% chance of being present
   if (randomNumber < 0.8) {
     const signInTime = new Date(recordDate);
-    signInTime.setHours(8, Math.floor(Math.random() * 30), Math.floor(Math.random() * 60));
+    const signInRandomMinutes = pseudoRandom(seed + 1) * 30;
+    const signInRandomSeconds = pseudoRandom(seed + 2) * 60;
+    signInTime.setHours(8, Math.floor(signInRandomMinutes), Math.floor(signInRandomSeconds));
     
     // 90% chance of having a sign-out time
-    if (Math.random() < 0.9) {
+    if (pseudoRandom(seed+3) < 0.9) {
       const signOutTime = new Date(recordDate);
-      signOutTime.setHours(17, Math.floor(Math.random() * 30), Math.floor(Math.random() * 60));
+      const signOutRandomMinutes = pseudoRandom(seed + 4) * 30;
+      const signOutRandomSeconds = pseudoRandom(seed + 5) * 60;
+      signOutTime.setHours(17, Math.floor(signOutRandomMinutes), Math.floor(signOutRandomSeconds));
       attendanceRecords.push({
         employeeId,
         date,
