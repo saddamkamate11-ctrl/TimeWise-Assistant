@@ -1,5 +1,5 @@
 
-import { addDays, format, isWeekend, subDays } from 'date-fns';
+import { addDays, format, isWeekend, subDays, differenceInDays } from 'date-fns';
 
 export type Employee = {
   id: string;
@@ -44,6 +44,21 @@ export type ExpectedAttendance = {
   date: string; // YYYY-MM-DD
 };
 
+export type Leave = {
+    id: string;
+    employeeId: string;
+    startDate: string; // YYYY-MM-DD
+    endDate: string; // YYYY-MM-DD
+    type: 'Paid' | 'Unpaid' | 'Sick';
+    status: 'Pending' | 'Approved' | 'Rejected';
+};
+
+export const leaves: Leave[] = [
+    { id: 'L001', employeeId: 'E001', startDate: format(subDays(new Date(), 20), 'yyyy-MM-dd'), endDate: format(subDays(new Date(), 18), 'yyyy-MM-dd'), type: 'Unpaid', status: 'Approved' },
+    { id: 'L002', employeeId: 'E003', startDate: format(subDays(new Date(), 10), 'yyyy-MM-dd'), endDate: format(subDays(new Date(), 9), 'yyyy-MM-dd'), type: 'Sick', status: 'Approved' },
+    { id: 'L003', employeeId: 'E004', startDate: format(addDays(new Date(), 5), 'yyyy-MM-dd'), endDate: format(addDays(new Date(), 10), 'yyyy-MM-dd'), type: 'Paid', status: 'Pending' },
+];
+
 // Generate dynamic data for the last 30 days
 const today = new Date();
 const dateRange = Array.from({ length: 30 }, (_, i) => subDays(today, i));
@@ -52,15 +67,41 @@ export const expectedAttendance: ExpectedAttendance[] = [];
 employees.forEach(employee => {
   dateRange.forEach(date => {
     if (!isWeekend(date)) {
-      expectedAttendance.push({
-        employeeId: employee.id,
-        date: format(date, 'yyyy-MM-dd'),
-      });
+      const isOnLeave = leaves.some(l => 
+          l.employeeId === employee.id && 
+          l.status === 'Approved' && 
+          new Date(date) >= new Date(l.startDate) &&
+          new Date(date) <= new Date(l.endDate)
+      );
+      if (!isOnLeave) {
+        expectedAttendance.push({
+          employeeId: employee.id,
+          date: format(date, 'yyyy-MM-dd'),
+        });
+      }
     }
   });
 });
 
 export const attendanceRecords: AttendanceRecord[] = [];
+// Add records for employees on leave
+leaves.forEach(leave => {
+    if(leave.status === 'Approved') {
+        const start = new Date(leave.startDate);
+        const end = new Date(leave.endDate);
+        const duration = differenceInDays(end, start) + 1;
+        Array.from({length: duration}, (_, i) => addDays(start, i)).forEach(date => {
+             if (new Date(date) <= today) {
+                attendanceRecords.push({
+                    employeeId: leave.employeeId,
+                    date: format(date, 'yyyy-MM-dd'),
+                    status: 'On Leave',
+                });
+             }
+        });
+    }
+});
+
 expectedAttendance.forEach(expected => {
   const { employeeId, date } = expected;
   const recordDate = new Date(date);
@@ -106,15 +147,7 @@ expectedAttendance.forEach(expected => {
       });
     }
   } 
-  // 5% chance of being on leave
-  else if (randomNumber < 0.85) {
-    attendanceRecords.push({
-      employeeId,
-      date,
-      status: 'On Leave',
-    });
-  } 
-  // Remaining 15% are absent (will be flagged as unexpected)
+  // Remaining are absent (will be flagged as unexpected)
   // No record is created for these, the AI will detect the missing record.
 });
 

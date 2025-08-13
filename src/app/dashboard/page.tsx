@@ -8,6 +8,7 @@ import EmployeeList from "@/app/components/employee-list";
 import PayrollOverview from "@/app/components/payroll-overview";
 import SalaryManagement from "@/app/components/salary-management";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import LeaveManagement from '../components/leave-management';
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
@@ -23,6 +24,8 @@ export default function DashboardPage() {
         return <PayrollOverview />;
       case 'salary':
         return <SalaryManagement />;
+      case 'leaves':
+        return <LeaveManagement />;
       default:
         return <EmployeeList />;
     }
@@ -38,6 +41,8 @@ export default function DashboardPage() {
         return 'Payroll';
       case 'salary':
         return 'Salary Management';
+       case 'leaves':
+        return 'Leave Management';
       default:
         return 'Dashboard';
     }
