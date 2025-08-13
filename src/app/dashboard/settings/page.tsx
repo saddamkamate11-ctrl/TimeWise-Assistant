@@ -95,7 +95,7 @@ export default function SettingsPage() {
                         <CardTitle>User Management</CardTitle>
                         <CardDescription>Add, edit, or remove users who can access this application.</CardDescription>
                     </div>
-                    <Button onClick={handleAddNew}><UserPlus className="mr-2"/>Invite User</Button>
+                    <Button onClick={handleAddNew}><UserPlus className="mr-2"/>Add User</Button>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -156,7 +156,7 @@ export default function SettingsPage() {
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>{editingUser ? 'Edit User' : 'Invite New User'}</DialogTitle>
+                        <DialogTitle>{editingUser ? 'Edit User' : 'Add New User'}</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         <div className="space-y-2">
@@ -183,7 +183,7 @@ export default function SettingsPage() {
                     </div>
                     <DialogFooter>
                         <DialogClose asChild><Button variant="outline" onClick={() => setIsModalOpen(false)}>Cancel</Button></DialogClose>
-                        <Button onClick={handleSave}>{editingUser ? 'Save Changes' : 'Send Invitation'}</Button>
+                        <Button onClick={handleSave}>{editingUser ? 'Save Changes' : 'Add User'}</Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
