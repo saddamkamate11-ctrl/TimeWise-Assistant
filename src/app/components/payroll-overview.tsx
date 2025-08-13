@@ -18,6 +18,10 @@ const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 5 }, (_, i) => (currentYear - i).toString());
 
+const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+};
+
 export default function PayrollOverview() {
     const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
     const [selectedYear, setSelectedYear] = useState<string>(currentYear.toString());
@@ -139,17 +143,17 @@ export default function PayrollOverview() {
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
                                 <div className="p-6 bg-secondary rounded-lg">
                                     <Landmark className="h-8 w-8 mx-auto text-primary" />
-                                    <p className="mt-2 text-2xl font-bold">${payrollData.totalPay.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.totalPay)}</p>
                                     <p className="text-muted-foreground">Total Annual Pay</p>
                                 </div>
                                 <div className="p-6 bg-secondary rounded-lg">
                                     <Banknote className="h-8 w-8 mx-auto text-primary" />
-                                    <p className="mt-2 text-2xl font-bold">${payrollData.monthlyAverage.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.monthlyAverage)}</p>
                                     <p className="text-muted-foreground">Average Monthly Pay</p>
                                 </div>
                                 <div className="p-6 bg-secondary rounded-lg">
                                     <CalendarOff className="h-8 w-8 mx-auto text-destructive" />
-                                    <p className="mt-2 text-2xl font-bold">${payrollData.totalDeductions.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>
+                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.totalDeductions)}</p>
                                     <p className="text-muted-foreground">Unpaid Leave Deductions</p>
                                 </div>
                                 <div className="p-6 bg-secondary rounded-lg">
@@ -170,7 +174,7 @@ export default function PayrollOverview() {
                                 <ChartContainer config={payrollData.chartConfig} className="mx-auto aspect-square h-[350px]">
                                     <ResponsiveContainer width="100%" height="100%">
                                         <PieChart>
-                                            <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
+                                            <ChartTooltip content={<ChartTooltipContent nameKey="name" formatter={(value) => formatCurrency(value as number)} />} />
                                             <Pie data={payrollData.monthlyBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} labelLine={false} label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
                                                 const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
                                                 const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));

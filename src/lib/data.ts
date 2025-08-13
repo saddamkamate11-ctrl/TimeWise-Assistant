@@ -19,16 +19,16 @@ export const employees: Employee[] = [
 export type Salary = {
   employeeId: string;
   amount: number;
-  currency: 'USD';
+  currency: 'INR';
   payFrequency: 'annually' | 'monthly' | 'hourly';
 };
 
 export const salaries: Salary[] = [
-  { employeeId: 'E001', amount: 95000, currency: 'USD', payFrequency: 'annually' },
-  { employeeId: 'E002', amount: 110000, currency: 'USD', payFrequency: 'annually' },
-  { employeeId: 'E003', amount: 85000, currency: 'USD', payFrequency: 'annually' },
-  { employeeId: 'E004', amount: 70000, currency: 'USD', payFrequency: 'annually' },
-  { employeeId: 'E005', amount: 60, currency: 'USD', payFrequency: 'hourly' },
+  { employeeId: 'E001', amount: 7600000, currency: 'INR', payFrequency: 'annually' },
+  { employeeId: 'E002', amount: 8800000, currency: 'INR', payFrequency: 'annually' },
+  { employeeId: 'E003', amount: 6800000, currency: 'INR', payFrequency: 'annually' },
+  { employeeId: 'E004', amount: 5600000, currency: 'INR', payFrequency: 'annually' },
+  { employeeId: 'E005', amount: 4800, currency: 'INR', payFrequency: 'hourly' },
 ];
 
 export type AttendanceRecord = {

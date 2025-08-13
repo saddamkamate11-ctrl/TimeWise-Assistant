@@ -15,7 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount);
 }
 
 export default function SalaryManagement() {
@@ -29,12 +29,12 @@ export default function SalaryManagement() {
     employeeId: '',
     amount: 0,
     payFrequency: 'annually',
-    currency: 'USD'
+    currency: 'INR'
   });
 
   const handleAddNew = () => {
     setEditingSalary(null);
-    setCurrentSalary({ employeeId: '', amount: 0, payFrequency: 'annually', currency: 'USD' });
+    setCurrentSalary({ employeeId: '', amount: 0, payFrequency: 'annually', currency: 'INR' });
     setIsModalOpen(true);
   };
 
@@ -156,7 +156,7 @@ export default function SalaryManagement() {
                         </Select>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="amount">Amount (USD)</Label>
+                        <Label htmlFor="amount">Amount (INR)</Label>
                         <Input id="amount" type="number" value={currentSalary.amount} onChange={handleInputChange} />
                     </div>
                     <div className="space-y-2">
