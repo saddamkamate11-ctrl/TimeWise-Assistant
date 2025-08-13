@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { employees, attendanceRecords as initialRecords, leaves } from '@/lib/data';
+import { employees as initialEmployees, attendanceRecords as initialRecords, leaves } from '@/lib/data';
 import { format, differenceInHours, parseISO, addDays, subDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -15,12 +15,22 @@ import { Calendar } from '@/components/ui/calendar';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import type { AttendanceRecord } from '@/lib/data';
+import type { AttendanceRecord, Employee } from '@/lib/data';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 
-const SHIFT_HOURS = 10;
+const getShiftHours = (employee: Employee) => {
+    if (!employee.shiftStartTime || !employee.shiftEndTime) return 8; // default
+    const [startHour, startMinute] = employee.shiftStartTime.split(':').map(Number);
+    const [endHour, endMinute] = employee.shiftEndTime.split(':').map(Number);
+    const startDate = new Date(0, 0, 0, startHour, startMinute);
+    const endDate = new Date(0, 0, 0, endHour, endMinute);
+    let hours = (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60);
+    if(hours < 0) hours += 24; // overnight shift
+    return hours;
+}
+
 
 type AttendanceStatus = 'Working' | 'On Leave' | 'Absent' | 'Completed';
 
@@ -34,6 +44,7 @@ interface DailyRecord {
     workedHours: number;
     progress: number;
     reasonForAbsence?: string;
+    shiftHours: number;
 }
 
 export default function DailyAttendance() {
@@ -50,7 +61,9 @@ export default function DailyAttendance() {
         const todayRecords = attendanceRecords.filter(r => r.date === todayStr);
         const todayLeaves = leaves.filter(l => l.status === 'Approved' && todayStr >= l.startDate && todayStr <= l.endDate);
 
-        const data = employees.map(emp => {
+        const data = initialEmployees.map(emp => {
+            const shiftHours = getShiftHours(emp);
+
             const leave = todayLeaves.find(l => l.employeeId === emp.id);
             if (leave) {
                 return {
@@ -60,6 +73,7 @@ export default function DailyAttendance() {
                     status: 'On Leave' as AttendanceStatus,
                     workedHours: 0,
                     progress: 0,
+                    shiftHours
                 };
             }
             
@@ -74,6 +88,7 @@ export default function DailyAttendance() {
                     workedHours: 0,
                     progress: 0,
                     reasonForAbsence: record?.reasonForAbsence,
+                    shiftHours,
                 };
             }
 
@@ -86,7 +101,7 @@ export default function DailyAttendance() {
             } else if (signInTime) {
                 workedHours = differenceInHours(new Date(), signInTime);
             }
-            workedHours = Math.max(0, Math.min(workedHours, SHIFT_HOURS));
+            workedHours = Math.max(0, Math.min(workedHours, shiftHours));
 
             let status: AttendanceStatus = 'Absent';
             if(record.status === 'On Leave') status = 'On Leave';
@@ -101,7 +116,8 @@ export default function DailyAttendance() {
                 signInTime: signInTime ? format(signInTime, 'p') : '--',
                 signOutTime: signOutTime ? format(signOutTime, 'p') : '--',
                 workedHours,
-                progress: (workedHours / SHIFT_HOURS) * 100,
+                progress: (workedHours / shiftHours) * 100,
+                shiftHours
             };
         });
 
@@ -213,7 +229,7 @@ export default function DailyAttendance() {
                         <TableRow>
                             <TableHead>Employee</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Shift Progress (10h)</TableHead>
+                            <TableHead>Shift Progress</TableHead>
                             <TableHead>Sign In</TableHead>
                             <TableHead>Sign Out</TableHead>
                             <TableHead className="text-right">Action</TableHead>
@@ -242,7 +258,7 @@ export default function DailyAttendance() {
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <Progress value={emp.progress} className="w-40" />
-                                        <span className="text-xs text-muted-foreground">{emp.workedHours.toFixed(1)}h</span>
+                                        <span className="text-xs text-muted-foreground">{emp.workedHours.toFixed(1)}h / {emp.shiftHours}h</span>
                                     </div>
                                 </TableCell>
                                 <TableCell>{emp.signInTime}</TableCell>

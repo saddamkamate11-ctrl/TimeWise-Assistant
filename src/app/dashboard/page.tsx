@@ -12,6 +12,7 @@ import LeaveManagement from '../components/leave-management';
 import AdvanceSalary from '../components/advance-salary';
 import EmployeeReport from '../components/employee-report';
 import DailyAttendance from '../components/daily-attendance';
+import ShiftManagement from '../components/shift-management';
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
@@ -25,6 +26,8 @@ export default function DashboardPage() {
         return <AttendanceAudit />;
       case 'daily-attendance':
         return <DailyAttendance />;
+      case 'shifts':
+        return <ShiftManagement />;
       case 'payroll':
         return <PayrollOverview />;
       case 'salary':
@@ -48,6 +51,8 @@ export default function DashboardPage() {
         return 'Attendance Audit';
       case 'daily-attendance':
         return 'Daily Attendance';
+      case 'shifts':
+        return 'Shift Management';
        case 'report':
         return 'Employee Report';
       case 'payroll':

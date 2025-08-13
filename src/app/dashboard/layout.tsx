@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff, HandCoins, FileText, ClipboardCheck } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff, HandCoins, FileText, ClipboardCheck, Clock } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -156,6 +156,16 @@ export default function DashboardLayout({
                                         <span>
                                             <ClipboardCheck/>
                                             <span>Daily Attendance</span>
+                                        </span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                            <SidebarMenuSubItem>
+                                <Link href="/dashboard?view=shifts">
+                                    <SidebarMenuSubButton asChild isActive={view === 'shifts'}>
+                                        <span>
+                                            <Clock/>
+                                            <span>Shift Management</span>
                                         </span>
                                     </SidebarMenuSubButton>
                                 </Link>
