@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -16,6 +16,9 @@ import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-reac
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type { AttendanceRecord } from '@/lib/data';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 const SHIFT_HOURS = 10;
 
@@ -30,12 +33,16 @@ interface DailyRecord {
     signOutTime?: string;
     workedHours: number;
     progress: number;
+    reasonForAbsence?: string;
 }
 
 export default function DailyAttendance() {
     const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialRecords);
     const [dailyData, setDailyData] = useState<DailyRecord[]>([]);
     const [currentDate, setCurrentDate] = useState(new Date());
+    const [isAbsenceModalOpen, setIsAbsenceModalOpen] = useState(false);
+    const [absenceReason, setAbsenceReason] = useState('');
+    const [selectedEmployeeForAbsence, setSelectedEmployeeForAbsence] = useState<string | null>(null);
 
      useEffect(() => {
         const todayStr = format(currentDate, 'yyyy-MM-dd');
@@ -66,6 +73,7 @@ export default function DailyAttendance() {
                     status: 'Absent' as AttendanceStatus,
                     workedHours: 0,
                     progress: 0,
+                    reasonForAbsence: record?.reasonForAbsence,
                 };
             }
 
@@ -102,17 +110,44 @@ export default function DailyAttendance() {
 
 
     const handleStatusChange = (employeeId: string, newStatus: AttendanceStatus) => {
+        if (newStatus === 'Absent') {
+            setSelectedEmployeeForAbsence(employeeId);
+            setIsAbsenceModalOpen(true);
+            return;
+        }
+
+        updateAttendanceRecord(employeeId, newStatus);
+    };
+
+    const handleSaveAbsenceReason = () => {
+        if (selectedEmployeeForAbsence) {
+            updateAttendanceRecord(selectedEmployeeForAbsence, 'Absent', absenceReason);
+        }
+        setIsAbsenceModalOpen(false);
+        setAbsenceReason('');
+        setSelectedEmployeeForAbsence(null);
+    };
+
+    const updateAttendanceRecord = (employeeId: string, newStatus: AttendanceStatus, reason?: string) => {
         const todayStr = format(currentDate, 'yyyy-MM-dd');
         setAttendanceRecords(prevRecords => {
             const existingRecordIndex = prevRecords.findIndex(r => r.employeeId === employeeId && r.date === todayStr);
 
             if (newStatus === 'Absent') {
-                 if (existingRecordIndex > -1) {
+                const newRecord: AttendanceRecord = { 
+                    employeeId, 
+                    date: todayStr, 
+                    status: 'Absent', 
+                    signInTimestamp: undefined, 
+                    signOutTimestamp: undefined, 
+                    reasonForAbsence: reason 
+                };
+                if (existingRecordIndex > -1) {
                     const updatedRecords = [...prevRecords];
-                    updatedRecords[existingRecordIndex] = {...updatedRecords[existingRecordIndex], status: 'Absent', signInTimestamp: undefined, signOutTimestamp: undefined };
+                    updatedRecords[existingRecordIndex] = newRecord;
                     return updatedRecords;
                 }
-                return prevRecords;
+                return [...prevRecords, newRecord];
             }
 
             if (newStatus === 'Working') {
@@ -121,7 +156,7 @@ export default function DailyAttendance() {
                 
                 if (existingRecordIndex > -1) {
                     const updatedRecords = [...prevRecords];
-                    updatedRecords[existingRecordIndex] = {...updatedRecords[existingRecordIndex], status: 'Present', signInTimestamp, signOutTimestamp: undefined };
+                    updatedRecords[existingRecordIndex] = {...updatedRecords[existingRecordIndex], status: 'Present', signInTimestamp, signOutTimestamp: undefined, reasonForAbsence: undefined };
                     return updatedRecords;
                 } else {
                     return [...prevRecords, { employeeId, date: todayStr, status: 'Present', signInTimestamp }];
@@ -129,7 +164,7 @@ export default function DailyAttendance() {
             }
             return prevRecords;
         });
-    };
+    }
 
     const getStatusVariant = (status: AttendanceStatus) => {
         switch (status) {
@@ -197,7 +232,12 @@ export default function DailyAttendance() {
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge variant={getStatusVariant(emp.status)}>{emp.status}</Badge>
+                                    <div className="flex flex-col">
+                                        <Badge variant={getStatusVariant(emp.status)}>{emp.status}</Badge>
+                                        {emp.status === 'Absent' && emp.reasonForAbsence && (
+                                            <span className="text-xs text-muted-foreground mt-1">{emp.reasonForAbsence}</span>
+                                        )}
+                                    </div>
                                 </TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
@@ -226,6 +266,29 @@ export default function DailyAttendance() {
                         ))}
                     </TableBody>
                 </Table>
+
+                 <Dialog open={isAbsenceModalOpen} onOpenChange={setIsAbsenceModalOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Reason for Absence</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 py-4">
+                           <div className="space-y-2">
+                                <Label htmlFor="absenceReason">Please provide a reason for the employee's absence.</Label>
+                                <Textarea 
+                                    id="absenceReason" 
+                                    value={absenceReason} 
+                                    onChange={(e) => setAbsenceReason(e.target.value)} 
+                                    placeholder="e.g., Family emergency, sick leave, etc." 
+                                />
+                           </div>
+                        </div>
+                        <DialogFooter>
+                            <DialogClose asChild><Button variant="outline" onClick={() => { setIsAbsenceModalOpen(false); setAbsenceReason(''); }}>Cancel</Button></DialogClose>
+                            <Button onClick={handleSaveAbsenceReason}>Save Reason</Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </CardContent>
         </Card>
     );

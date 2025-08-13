@@ -41,6 +41,7 @@ export type AttendanceRecord = {
   signInTimestamp?: string; // ISO format
   signOutTimestamp?: string; // ISO format
   status: 'Present' | 'Absent' | 'Late' | 'On Leave';
+  reasonForAbsence?: string;
 };
 
 export type ExpectedAttendance = {
