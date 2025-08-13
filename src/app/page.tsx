@@ -1,3 +1,6 @@
+
+"use client";
+
 import {
   SidebarProvider,
   Sidebar,
@@ -14,8 +17,38 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { FileClock, LayoutDashboard, LogOut, Settings, Users, Wallet } from "lucide-react";
 import AttendanceAudit from "./components/attendance-audit";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import EmployeeList from "./components/employee-list";
+import PayrollOverview from "./components/payroll-overview";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Home() {
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const loggedIn = localStorage.getItem("isLoggedIn");
+    if (loggedIn !== "true") {
+      router.push("/login");
+    } else {
+      setIsAuthenticated(true);
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    router.push("/login");
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -36,24 +69,6 @@ export default function Home() {
                 <span>Dashboard</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Employees">
-                <Users />
-                <span>Employees</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Attendance">
-                <FileClock />
-                <span>Attendance</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Payroll">
-                <Wallet />
-                <span>Payroll</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
@@ -65,7 +80,7 @@ export default function Home() {
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-               <SidebarMenuButton>
+               <SidebarMenuButton onClick={handleLogout}>
                 <LogOut />
                 <span>Logout</span>
               </SidebarMenuButton>
@@ -87,14 +102,29 @@ export default function Home() {
         <header className="flex items-center justify-between p-4 border-b bg-background/50 backdrop-blur-sm sticky top-0 z-10 h-16">
           <div className="flex items-center gap-2">
              <SidebarTrigger className="md:hidden"/>
-            <h2 className="text-2xl font-headline font-bold">Attendance Audit</h2>
+            <h2 className="text-2xl font-headline font-bold">Dashboard</h2>
           </div>
           <Button variant="outline">
             Need help?
           </Button>
         </header>
         <main className="p-4 lg:p-6 flex-1">
-          <AttendanceAudit />
+          <Tabs defaultValue="attendance">
+            <TabsList>
+              <TabsTrigger value="employees"><Users className="mr-2 h-4 w-4"/>Employees</TabsTrigger>
+              <TabsTrigger value="attendance"><FileClock className="mr-2 h-4 w-4"/>Attendance</TabsTrigger>
+              <TabsTrigger value="payroll"><Wallet className="mr-2 h-4 w-4"/>Payroll</TabsTrigger>
+            </TabsList>
+            <TabsContent value="employees" className="mt-4">
+              <EmployeeList />
+            </TabsContent>
+            <TabsContent value="attendance" className="mt-4">
+              <AttendanceAudit />
+            </TabsContent>
+            <TabsContent value="payroll" className="mt-4">
+              <PayrollOverview />
+            </TabsContent>
+          </Tabs>
         </main>
       </SidebarInset>
     </SidebarProvider>
