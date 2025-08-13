@@ -133,40 +133,40 @@ export default function DashboardLayout({
                             <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=employees">
                                     <SidebarMenuSubButton asChild isActive={pathname === '/dashboard' && (view === 'employees' || !view)}>
-                                        <>
+                                        <span>
                                             <Users/>
                                             <span>Employees</span>
-                                        </>
+                                        </span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                 <Link href="/dashboard?view=attendance">
                                     <SidebarMenuSubButton asChild isActive={view === 'attendance'}>
-                                        <>
+                                        <span>
                                             <FileClock/>
                                             <span>Attendance</span>
-                                        </>
+                                        </span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=payroll">
                                     <SidebarMenuSubButton asChild isActive={view === 'payroll'}>
-                                        <>
+                                        <span>
                                             <Wallet/>
                                             <span>Payroll</span>
-                                        </>
+                                        </span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=salary">
                                     <SidebarMenuSubButton asChild isActive={view === 'salary'}>
-                                        <>
+                                        <span>
                                             <DollarSign/>
                                             <span>Salary</span>
-                                        </>
+                                        </span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
