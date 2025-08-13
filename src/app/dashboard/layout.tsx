@@ -131,34 +131,42 @@ export default function DashboardLayout({
                     <CollapsibleContent>
                         <SidebarMenuSub>
                             <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=employees" legacyBehavior passHref>
+                                 <Link href="/dashboard?view=employees">
                                     <SidebarMenuSubButton asChild isActive={pathname === '/dashboard' && (view === 'employees' || !view)}>
-                                        <Users/>
-                                        <span>Employees</span>
+                                        <>
+                                            <Users/>
+                                            <span>Employees</span>
+                                        </>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                <Link href="/dashboard?view=attendance" legacyBehavior passHref>
+                                <Link href="/dashboard?view=attendance">
                                     <SidebarMenuSubButton asChild isActive={view === 'attendance'}>
-                                        <FileClock/>
-                                        <span>Attendance</span>
+                                        <>
+                                            <FileClock/>
+                                            <span>Attendance</span>
+                                        </>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=payroll" legacyBehavior passHref>
+                                 <Link href="/dashboard?view=payroll">
                                     <SidebarMenuSubButton asChild isActive={view === 'payroll'}>
-                                        <Wallet/>
-                                        <span>Payroll</span>
+                                        <>
+                                            <Wallet/>
+                                            <span>Payroll</span>
+                                        </>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=salary" legacyBehavior passHref>
+                                 <Link href="/dashboard?view=salary">
                                     <SidebarMenuSubButton asChild isActive={view === 'salary'}>
-                                        <DollarSign/>
-                                        <span>Salary</span>
+                                        <>
+                                            <DollarSign/>
+                                            <span>Salary</span>
+                                        </>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
