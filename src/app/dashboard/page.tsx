@@ -10,6 +10,7 @@ import SalaryManagement from "@/app/components/salary-management";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import LeaveManagement from '../components/leave-management';
 import AdvanceSalary from '../components/advance-salary';
+import EmployeeReport from '../components/employee-report';
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
@@ -29,6 +30,8 @@ export default function DashboardPage() {
         return <LeaveManagement />;
       case 'advances':
         return <AdvanceSalary />;
+      case 'report':
+        return <EmployeeReport />;
       default:
         return <EmployeeList />;
     }
@@ -40,6 +43,8 @@ export default function DashboardPage() {
         return 'Employees';
       case 'attendance':
         return 'Attendance';
+       case 'report':
+        return 'Employee Report';
       case 'payroll':
         return 'Payroll';
       case 'salary':

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff, HandCoins } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff, HandCoins, FileText } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -150,6 +150,16 @@ export default function DashboardLayout({
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
+                            <SidebarMenuSubItem>
+                                 <Link href="/dashboard?view=report">
+                                    <SidebarMenuSubButton asChild isActive={view === 'report'}>
+                                        <span>
+                                            <FileText/>
+                                            <span>Employee Report</span>
+                                        </span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=payroll">
                                     <SidebarMenuSubButton asChild isActive={view === 'payroll'}>
@@ -231,3 +241,4 @@ export default function DashboardLayout({
     </SidebarProvider>
   );
 }
+
