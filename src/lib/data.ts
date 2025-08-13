@@ -6,14 +6,18 @@ export type Employee = {
   name: string;
   avatar: string;
   role: string;
+  email: string;
+  phone: string;
+  address: string;
+  bloodGroup: string;
 };
 
 export const employees: Employee[] = [
-  { id: 'E001', name: 'Alice Johnson', avatar: 'https://placehold.co/100x100.png', role: 'Senior Developer' },
-  { id: 'E002', name: 'Bob Williams', avatar: 'https://placehold.co/100x100.png', role: 'Lead Designer' },
-  { id: 'E003', name: 'Charlie Brown', avatar: 'https://placehold.co/100x100.png', role: 'Project Manager' },
-  { id: 'E004', name: 'Diana Prince', avatar: 'https://placehold.co/100x100.png', role: 'QA Engineer' },
-  { id: 'E005', name: 'Ethan Hunt', avatar: 'https://placehold.co/100x100.png', role: 'DevOps Specialist' },
+  { id: 'E001', name: 'Alice Johnson', avatar: 'https://placehold.co/100x100.png', role: 'Senior Developer', email: 'alice@example.com', phone: '123-456-7890', address: '123 Tech Lane', bloodGroup: 'A+' },
+  { id: 'E002', name: 'Bob Williams', avatar: 'https://placehold.co/100x100.png', role: 'Lead Designer', email: 'bob@example.com', phone: '123-456-7891', address: '456 Design Ave', bloodGroup: 'B-' },
+  { id: 'E003', name: 'Charlie Brown', avatar: 'https://placehold.co/100x100.png', role: 'Project Manager', email: 'charlie@example.com', phone: '123-456-7892', address: '789 Project Rd', bloodGroup: 'O+' },
+  { id: 'E004', name: 'Diana Prince', avatar: 'https://placehold.co/100x100.png', role: 'QA Engineer', email: 'diana@example.com', phone: '123-456-7893', address: '101 QA Street', bloodGroup: 'AB+' },
+  { id: 'E005', name: 'Ethan Hunt', avatar: 'https://placehold.co/100x100.png', role: 'DevOps Specialist', email: 'ethan@example.com', phone: '123-456-7894', address: '212 DevOps Blvd', bloodGroup: 'A-' },
 ];
 
 export type Salary = {

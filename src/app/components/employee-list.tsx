@@ -18,7 +18,15 @@ export default function EmployeeList() {
   const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
   const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
-  const [newEmployee, setNewEmployee] = useState({ id: '', name: '', role: '', avatar: 'https://placehold.co/100x100.png' });
+  const [newEmployee, setNewEmployee] = useState<Omit<Employee, 'id'> & { id?: string }>({ 
+    name: '', 
+    role: '', 
+    avatar: 'https://placehold.co/100x100.png',
+    email: '',
+    phone: '',
+    address: '',
+    bloodGroup: ''
+  });
   const [showEmployees, setShowEmployees] = useState(false);
 
   const handleEditClick = (employee: Employee) => {
@@ -30,7 +38,16 @@ export default function EmployeeList() {
   const handleAddNewClick = () => {
     setEditingEmployee(null);
     const nextId = 'E' + String(employees.length + 1).padStart(3, '0');
-    setNewEmployee({ id: nextId, name: '', role: '', avatar: 'https://placehold.co/100x100.png' });
+    setNewEmployee({ 
+      id: nextId, 
+      name: '', 
+      role: '', 
+      avatar: 'https://placehold.co/100x100.png',
+      email: '',
+      phone: '',
+      address: '',
+      bloodGroup: ''
+    });
     setIsAddEditDialogOpen(true);
   };
 
@@ -40,9 +57,9 @@ export default function EmployeeList() {
 
   const handleSave = () => {
     if (editingEmployee) {
-      setEmployees(employees.map(emp => emp.id === editingEmployee.id ? { ...newEmployee } : emp));
+      setEmployees(employees.map(emp => emp.id === editingEmployee.id ? { ...newEmployee } as Employee : emp));
     } else {
-      setEmployees([...employees, newEmployee]);
+      setEmployees([...employees, newEmployee as Employee]);
     }
     setIsAddEditDialogOpen(false);
     setEditingEmployee(null);
@@ -84,7 +101,7 @@ export default function EmployeeList() {
                         </Avatar>
                         <div>
                           <p className="font-medium">{employee.name}</p>
-                          <p className="text-sm text-muted-foreground">{employee.id}</p>
+                          <p className="text-sm text-muted-foreground">{employee.email}</p>
                         </div>
                       </div>
                     </TableCell>
@@ -144,24 +161,40 @@ export default function EmployeeList() {
         )}
 
         <Dialog open={isAddEditDialogOpen} onOpenChange={setIsAddEditDialogOpen}>
-          <DialogContent>
+          <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
               <DialogTitle>{editingEmployee ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 py-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
               <div className="space-y-2">
                 <Label htmlFor="id">Employee ID</Label>
-                <Input id="id" value={newEmployee.id} onChange={handleInputChange} readOnly={!editingEmployee} disabled/>
+                <Input id="id" value={newEmployee.id} onChange={handleInputChange} disabled/>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Name</Label>
                 <Input id="name" value={newEmployee.name} onChange={handleInputChange} placeholder="e.g. John Doe"/>
               </div>
               <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" value={newEmployee.email} onChange={handleInputChange} placeholder="e.g. john@example.com"/>
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
                 <Input id="role" value={newEmployee.role} onChange={handleInputChange} placeholder="e.g. Software Engineer"/>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone</Label>
+                <Input id="phone" type="tel" value={newEmployee.phone} onChange={handleInputChange} placeholder="e.g. 123-456-7890"/>
+              </div>
                <div className="space-y-2">
+                <Label htmlFor="address">Address</Label>
+                <Input id="address" value={newEmployee.address} onChange={handleInputChange} placeholder="e.g. 123 Main St"/>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bloodGroup">Blood Group</Label>
+                <Input id="bloodGroup" value={newEmployee.bloodGroup} onChange={handleInputChange} placeholder="e.g. O+"/>
+              </div>
+               <div className="space-y-2 md:col-span-2">
                 <Label htmlFor="avatar">Employee Photo URL</Label>
                 <div className="flex items-center gap-4">
                     <Avatar className="h-16 w-16">
