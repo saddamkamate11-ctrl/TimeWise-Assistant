@@ -1,3 +1,4 @@
+
 import { addDays, format, isWeekend, subDays } from 'date-fns';
 
 export type Employee = {
@@ -13,6 +14,21 @@ export const employees: Employee[] = [
   { id: 'E003', name: 'Charlie Brown', avatar: 'https://placehold.co/100x100.png', role: 'Project Manager' },
   { id: 'E004', name: 'Diana Prince', avatar: 'https://placehold.co/100x100.png', role: 'QA Engineer' },
   { id: 'E005', name: 'Ethan Hunt', avatar: 'https://placehold.co/100x100.png', role: 'DevOps Specialist' },
+];
+
+export type Salary = {
+  employeeId: string;
+  amount: number;
+  currency: 'USD';
+  payFrequency: 'annually' | 'monthly' | 'hourly';
+};
+
+export const salaries: Salary[] = [
+  { employeeId: 'E001', amount: 95000, currency: 'USD', payFrequency: 'annually' },
+  { employeeId: 'E002', amount: 110000, currency: 'USD', payFrequency: 'annually' },
+  { employeeId: 'E003', amount: 85000, currency: 'USD', payFrequency: 'annually' },
+  { employeeId: 'E004', amount: 70000, currency: 'USD', payFrequency: 'annually' },
+  { employeeId: 'E005', amount: 60, currency: 'USD', payFrequency: 'hourly' },
 ];
 
 export type AttendanceRecord = {

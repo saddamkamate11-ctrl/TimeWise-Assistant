@@ -1,18 +1,65 @@
 
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { employees } from '@/lib/data';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { employees as initialEmployees, type Employee } from '@/lib/data';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { MoreHorizontal, PlusCircle, Trash2, Edit } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 export default function EmployeeList() {
+  const [employees, setEmployees] = useState<Employee[]>(initialEmployees);
+  const [isAddEditDialogOpen, setIsAddEditDialogOpen] = useState(false);
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [newEmployee, setNewEmployee] = useState({ id: '', name: '', role: '', avatar: 'https://placehold.co/100x100.png' });
+
+  const handleEditClick = (employee: Employee) => {
+    setEditingEmployee(employee);
+    setNewEmployee(employee);
+    setIsAddEditDialogOpen(true);
+  };
+  
+  const handleAddNewClick = () => {
+    setEditingEmployee(null);
+    const nextId = 'E' + String(employees.length + 1).padStart(3, '0');
+    setNewEmployee({ id: nextId, name: '', role: '', avatar: 'https://placehold.co/100x100.png' });
+    setIsAddEditDialogOpen(true);
+  };
+
+  const handleDelete = (employeeId: string) => {
+    setEmployees(employees.filter(emp => emp.id !== employeeId));
+  };
+
+  const handleSave = () => {
+    if (editingEmployee) {
+      setEmployees(employees.map(emp => emp.id === editingEmployee.id ? { ...newEmployee } : emp));
+    } else {
+      setEmployees([...employees, newEmployee]);
+    }
+    setIsAddEditDialogOpen(false);
+    setEditingEmployee(null);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setNewEmployee(prev => ({...prev, [id]: value }));
+  }
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Employee Roster</CardTitle>
-        <CardDescription>A list of all employees in the company.</CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Employee Roster</CardTitle>
+          <CardDescription>A list of all employees in the company.</CardDescription>
+        </div>
+        <Button onClick={handleAddNewClick}><PlusCircle className="mr-2"/>Add Employee</Button>
       </CardHeader>
       <CardContent>
         <Table>
@@ -20,6 +67,7 @@ export default function EmployeeList() {
             <TableRow>
               <TableHead>Employee</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -38,10 +86,79 @@ export default function EmployeeList() {
                   </div>
                 </TableCell>
                 <TableCell>{employee.role}</TableCell>
+                <TableCell className="text-right">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                      <DropdownMenuItem onClick={() => handleEditClick(employee)}>
+                        <Edit className="mr-2 h-4 w-4" />
+                        Edit
+                      </DropdownMenuItem>
+                       <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" className="w-full justify-start px-2 py-1.5 text-sm font-normal text-red-500 hover:bg-red-500/10 hover:text-red-600">
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              Delete
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete the employee record.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(employee.id)} className="bg-destructive hover:bg-destructive/90">
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+
+        <Dialog open={isAddEditDialogOpen} onOpenChange={setIsAddEditDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{editingEmployee ? 'Edit Employee' : 'Add New Employee'}</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="id">Employee ID</Label>
+                <Input id="id" value={newEmployee.id} onChange={handleInputChange} readOnly={!editingEmployee} disabled/>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" value={newEmployee.name} onChange={handleInputChange} placeholder="e.g. John Doe"/>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="role">Role</Label>
+                <Input id="role" value={newEmployee.role} onChange={handleInputChange} placeholder="e.g. Software Engineer"/>
+              </div>
+               <div className="space-y-2">
+                <Label htmlFor="avatar">Avatar URL</Label>
+                <Input id="avatar" value={newEmployee.avatar} onChange={handleInputChange} placeholder="https://placehold.co/100x100.png"/>
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild>
+                 <Button variant="outline" onClick={() => setIsAddEditDialogOpen(false)}>Cancel</Button>
+              </DialogClose>
+              <Button onClick={handleSave}>{editingEmployee ? 'Save Changes' : 'Add Employee'}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

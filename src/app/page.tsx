@@ -22,6 +22,8 @@ import EmployeeList from "./components/employee-list";
 import PayrollOverview from "./components/payroll-overview";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import SalaryManagement from "./components/salary-management";
+import { DollarSign } from "lucide-react";
 
 export default function Home() {
   const router = useRouter();
@@ -109,11 +111,12 @@ export default function Home() {
           </Button>
         </header>
         <main className="p-4 lg:p-6 flex-1">
-          <Tabs defaultValue="attendance">
+          <Tabs defaultValue="employees">
             <TabsList>
               <TabsTrigger value="employees"><Users className="mr-2 h-4 w-4"/>Employees</TabsTrigger>
               <TabsTrigger value="attendance"><FileClock className="mr-2 h-4 w-4"/>Attendance</TabsTrigger>
               <TabsTrigger value="payroll"><Wallet className="mr-2 h-4 w-4"/>Payroll</TabsTrigger>
+              <TabsTrigger value="salary"><DollarSign className="mr-2 h-4 w-4"/>Salary</TabsTrigger>
             </TabsList>
             <TabsContent value="employees" className="mt-4">
               <EmployeeList />
@@ -123,6 +126,9 @@ export default function Home() {
             </TabsContent>
             <TabsContent value="payroll" className="mt-4">
               <PayrollOverview />
+            </TabsContent>
+            <TabsContent value="salary" className="mt-4">
+              <SalaryManagement />
             </TabsContent>
           </Tabs>
         </main>
