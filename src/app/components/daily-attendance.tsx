@@ -7,8 +7,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { employees, attendanceRecords as allRecords, leaves } from '@/lib/data';
-import { format, differenceInHours, parseISO } from 'date-fns';
+import { employees, attendanceRecords as initialRecords, leaves } from '@/lib/data';
+import { format, differenceInHours, parseISO, addDays, subDays } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import type { AttendanceRecord } from '@/lib/data';
 
 const SHIFT_HOURS = 10;
 
@@ -26,13 +33,14 @@ interface DailyRecord {
 }
 
 export default function DailyAttendance() {
+    const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>(initialRecords);
     const [dailyData, setDailyData] = useState<DailyRecord[]>([]);
     const [currentDate, setCurrentDate] = useState(new Date());
 
-    useEffect(() => {
+     useEffect(() => {
         const todayStr = format(currentDate, 'yyyy-MM-dd');
 
-        const todayRecords = allRecords.filter(r => r.date === todayStr);
+        const todayRecords = attendanceRecords.filter(r => r.date === todayStr);
         const todayLeaves = leaves.filter(l => l.status === 'Approved' && todayStr >= l.startDate && todayStr <= l.endDate);
 
         const data = employees.map(emp => {
@@ -49,6 +57,7 @@ export default function DailyAttendance() {
             }
             
             const record = todayRecords.find(r => r.employeeId === emp.id);
+
             if (!record || record.status === 'Absent') {
                 return {
                     employeeId: emp.id,
@@ -72,9 +81,9 @@ export default function DailyAttendance() {
             workedHours = Math.max(0, Math.min(workedHours, SHIFT_HOURS));
 
             let status: AttendanceStatus = 'Absent';
-            if(signInTime && !signOutTime) status = 'Working';
-            if(signInTime && signOutTime) status = 'Completed';
-
+            if(record.status === 'On Leave') status = 'On Leave';
+            else if(signInTime && !signOutTime) status = 'Working';
+            else if(signInTime && signOutTime) status = 'Completed';
 
             return {
                 employeeId: emp.id,
@@ -89,7 +98,38 @@ export default function DailyAttendance() {
         });
 
         setDailyData(data);
-    }, [currentDate]);
+    }, [currentDate, attendanceRecords]);
+
+
+    const handleStatusChange = (employeeId: string, newStatus: AttendanceStatus) => {
+        const todayStr = format(currentDate, 'yyyy-MM-dd');
+        setAttendanceRecords(prevRecords => {
+            const existingRecordIndex = prevRecords.findIndex(r => r.employeeId === employeeId && r.date === todayStr);
+
+            if (newStatus === 'Absent') {
+                 if (existingRecordIndex > -1) {
+                    const updatedRecords = [...prevRecords];
+                    updatedRecords[existingRecordIndex] = {...updatedRecords[existingRecordIndex], status: 'Absent', signInTimestamp: undefined, signOutTimestamp: undefined };
+                    return updatedRecords;
+                }
+                return prevRecords;
+            }
+
+            if (newStatus === 'Working') {
+                const now = new Date();
+                const signInTimestamp = new Date(currentDate.setHours(now.getHours(), now.getMinutes(), now.getSeconds())).toISOString();
+                
+                if (existingRecordIndex > -1) {
+                    const updatedRecords = [...prevRecords];
+                    updatedRecords[existingRecordIndex] = {...updatedRecords[existingRecordIndex], status: 'Present', signInTimestamp, signOutTimestamp: undefined };
+                    return updatedRecords;
+                } else {
+                    return [...prevRecords, { employeeId, date: todayStr, status: 'Present', signInTimestamp }];
+                }
+            }
+            return prevRecords;
+        });
+    };
 
     const getStatusVariant = (status: AttendanceStatus) => {
         switch (status) {
@@ -104,10 +144,33 @@ export default function DailyAttendance() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Daily Attendance</CardTitle>
-                <CardDescription>
-                    Overview of employee attendance for {format(currentDate, 'PPP')}.
-                </CardDescription>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <CardTitle>Daily Attendance</CardTitle>
+                        <CardDescription>
+                            Overview of employee attendance for {format(currentDate, 'PPP')}.
+                        </CardDescription>
+                    </div>
+                     <div className="flex items-center gap-2">
+                        <Button variant="outline" size="icon" onClick={() => setCurrentDate(subDays(currentDate, 1))}>
+                            <ChevronLeft className="h-4 w-4" />
+                        </Button>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" className={cn("w-[280px] justify-start text-left font-normal")}>
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {format(currentDate, "PPP")}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0">
+                                <Calendar mode="single" selected={currentDate} onSelect={(date) => date && setCurrentDate(date)} initialFocus />
+                            </PopoverContent>
+                        </Popover>
+                        <Button variant="outline" size="icon" onClick={() => setCurrentDate(addDays(currentDate, 1))}>
+                            <ChevronRight className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent>
                 <Table>
@@ -118,6 +181,7 @@ export default function DailyAttendance() {
                             <TableHead>Shift Progress (10h)</TableHead>
                             <TableHead>Sign In</TableHead>
                             <TableHead>Sign Out</TableHead>
+                            <TableHead className="text-right">Action</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -143,6 +207,21 @@ export default function DailyAttendance() {
                                 </TableCell>
                                 <TableCell>{emp.signInTime}</TableCell>
                                 <TableCell>{emp.signOutTime}</TableCell>
+                                 <TableCell className="text-right">
+                                    <Select 
+                                        onValueChange={(newStatus: AttendanceStatus) => handleStatusChange(emp.employeeId, newStatus)} 
+                                        value={emp.status}
+                                        disabled={emp.status === 'On Leave' || emp.status === 'Completed'}
+                                    >
+                                        <SelectTrigger className="w-[120px]">
+                                            <SelectValue placeholder="Change..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="Working">Working</SelectItem>
+                                            <SelectItem value="Absent">Absent</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
