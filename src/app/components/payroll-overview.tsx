@@ -4,9 +4,9 @@
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Banknote, Landmark, TrendingUp, User, Calendar, CalendarOff, AlertTriangle } from 'lucide-react';
+import { Banknote, Landmark, TrendingUp, User, Calendar, CalendarOff, AlertTriangle, HandCoins } from 'lucide-react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import { employees, salaries, leaves, Leave } from '@/lib/data';
+import { employees, salaries, leaves, advances, Leave } from '@/lib/data';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { differenceInBusinessDays, getMonth, getYear } from 'date-fns';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -53,8 +53,15 @@ export default function PayrollOverview() {
             l.status === 'Approved' &&
             getYear(new Date(l.startDate)) === parseInt(selectedYear)
         );
+        
+        const employeeAdvances = advances.filter(a => 
+            a.employeeId === selectedEmployeeId &&
+            a.status === 'Approved' &&
+            getYear(new Date(a.date)) === parseInt(selectedYear)
+        );
 
         const monthlyDeductions = Array(12).fill(0);
+
         employeeLeaves.forEach(leave => {
             const leaveStart = new Date(leave.startDate);
             const leaveEnd = new Date(leave.endDate);
@@ -63,6 +70,12 @@ export default function PayrollOverview() {
             const month = getMonth(leaveStart);
             monthlyDeductions[month] += deduction;
         });
+
+        employeeAdvances.forEach(advance => {
+            const month = getMonth(new Date(advance.date));
+            monthlyDeductions[month] += advance.amount;
+        });
+
 
         const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         const monthlyBreakdown = months.map((month, index) => {
@@ -74,15 +87,25 @@ export default function PayrollOverview() {
         });
 
         const totalPay = monthlyBreakdown.reduce((acc, month) => acc + month.value, 0);
-        const totalDeductions = monthlyDeductions.reduce((acc, val) => acc + val, 0);
+        
+        const totalLeaveDeductions = employeeLeaves.reduce((acc, leave) => {
+            const leaveStart = new Date(leave.startDate);
+            const leaveEnd = new Date(leave.endDate);
+            const businessDays = differenceInBusinessDays(leaveEnd, leaveStart) + 1;
+            return acc + (businessDays * dailyRate);
+        }, 0);
+        
+        const totalAdvanceDeductions = employeeAdvances.reduce((acc, advance) => acc + advance.amount, 0);
 
         return {
             employee,
             totalPay,
-            totalDeductions,
+            totalLeaveDeductions,
+            totalAdvanceDeductions,
             monthlyAverage: totalPay / 12,
             monthlyBreakdown,
             leaves: employeeLeaves,
+            advances: employeeAdvances,
             chartConfig: {
                 value: {
                     label: "Earnings",
@@ -153,13 +176,13 @@ export default function PayrollOverview() {
                                 </div>
                                 <div className="p-6 bg-secondary rounded-lg">
                                     <CalendarOff className="h-8 w-8 mx-auto text-destructive" />
-                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.totalDeductions)}</p>
+                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.totalLeaveDeductions)}</p>
                                     <p className="text-muted-foreground">Unpaid Leave Deductions</p>
                                 </div>
                                 <div className="p-6 bg-secondary rounded-lg">
-                                    <TrendingUp className="h-8 w-8 mx-auto text-primary" />
-                                    <p className="mt-2 text-2xl font-bold">+0%</p>
-                                    <p className="text-muted-foreground">Change from last year</p>
+                                    <HandCoins className="h-8 w-8 mx-auto text-destructive" />
+                                    <p className="mt-2 text-2xl font-bold">{formatCurrency(payrollData.totalAdvanceDeductions)}</p>
+                                    <p className="text-muted-foreground">Advance Salary Deductions</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -195,38 +218,70 @@ export default function PayrollOverview() {
                                 </ChartContainer>
                             </CardContent>
                         </Card>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Approved Unpaid Leaves</CardTitle>
-                                <CardDescription>List of unpaid leaves affecting payroll in {selectedYear}.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                {payrollData.leaves.length > 0 ? (
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead>Start Date</TableHead>
-                                                <TableHead>End Date</TableHead>
-                                                <TableHead>Days</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {payrollData.leaves.map(leave => (
-                                                <TableRow key={leave.id}>
-                                                    <TableCell>{format(new Date(leave.startDate), "PPP")}</TableCell>
-                                                    <TableCell>{format(new Date(leave.endDate), "PPP")}</TableCell>
-                                                    <TableCell>{differenceInBusinessDays(new Date(leave.endDate), new Date(leave.startDate)) + 1}</TableCell>
+                         <div className="flex flex-col gap-6">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Approved Unpaid Leaves</CardTitle>
+                                    <CardDescription>List of unpaid leaves affecting payroll in {selectedYear}.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    {payrollData.leaves.length > 0 ? (
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Start Date</TableHead>
+                                                    <TableHead>End Date</TableHead>
+                                                    <TableHead>Days</TableHead>
                                                 </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                ) : (
-                                    <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
-                                        <p className="font-semibold">No unpaid leaves found.</p>
-                                    </div>
-                                )}
-                            </CardContent>
-                        </Card>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {payrollData.leaves.map(leave => (
+                                                    <TableRow key={leave.id}>
+                                                        <TableCell>{format(new Date(leave.startDate), "PPP")}</TableCell>
+                                                        <TableCell>{format(new Date(leave.endDate), "PPP")}</TableCell>
+                                                        <TableCell>{differenceInBusinessDays(new Date(leave.endDate), new Date(leave.startDate)) + 1}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
+                                            <p className="font-semibold">No unpaid leaves found.</p>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Approved Salary Advances</CardTitle>
+                                    <CardDescription>List of salary advances affecting payroll in {selectedYear}.</CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    {payrollData.advances.length > 0 ? (
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Date</TableHead>
+                                                    <TableHead>Amount</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {payrollData.advances.map(advance => (
+                                                    <TableRow key={advance.id}>
+                                                        <TableCell>{format(new Date(advance.date), "PPP")}</TableCell>
+                                                        <TableCell>{formatCurrency(advance.amount)}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center text-center p-8 border-2 border-dashed rounded-lg">
+                                            <p className="font-semibold">No salary advances found.</p>
+                                        </div>
+                                    )}
+                                </CardContent>
+                            </Card>
+                        </div>
                     </div>
                 </>
             ) : (

@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown, CalendarOff, HandCoins } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -176,6 +176,16 @@ export default function DashboardLayout({
                                         <span>
                                             <CalendarOff/>
                                             <span>Leave Management</span>
+                                        </span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                             <SidebarMenuSubItem>
+                                <Link href="/dashboard?view=advances">
+                                    <SidebarMenuSubButton asChild isActive={view === 'advances'}>
+                                        <span>
+                                            <HandCoins/>
+                                            <span>Advance Salary</span>
                                         </span>
                                     </SidebarMenuSubButton>
                                 </Link>

@@ -53,6 +53,19 @@ export type Leave = {
     status: 'Pending' | 'Approved' | 'Rejected';
 };
 
+export type SalaryAdvance = {
+  id: string;
+  employeeId: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  status: 'Pending' | 'Approved' | 'Rejected';
+};
+
+export const advances: SalaryAdvance[] = [
+    { id: 'A001', employeeId: 'E001', amount: 50000, date: format(subDays(new Date(), 25), 'yyyy-MM-dd'), status: 'Approved' },
+    { id: 'A002', employeeId: 'E002', amount: 25000, date: format(subDays(new Date(), 15), 'yyyy-MM-dd'), status: 'Approved' },
+];
+
 export const leaves: Leave[] = [
     { id: 'L001', employeeId: 'E001', startDate: format(subDays(new Date(), 20), 'yyyy-MM-dd'), endDate: format(subDays(new Date(), 18), 'yyyy-MM-dd'), type: 'Unpaid', status: 'Approved' },
     { id: 'L002', employeeId: 'E003', startDate: format(subDays(new Date(), 10), 'yyyy-MM-dd'), endDate: format(subDays(new Date(), 9), 'yyyy-MM-dd'), type: 'Sick', status: 'Approved' },
