@@ -45,9 +45,13 @@ export async function attendanceAuditFlags(input: AttendanceAuditFlagsInput): Pr
   return attendanceAuditFlagsFlow(input);
 }
 
+const PromptInputSchema = AttendanceAuditFlagsInputSchema.extend({
+  now: z.string().describe('The current date in YYYY-MM-DD format.'),
+});
+
 const attendanceAuditFlagsPrompt = ai.definePrompt({
   name: 'attendanceAuditFlagsPrompt',
-  input: {schema: AttendanceAuditFlagsInputSchema},
+  input: {schema: PromptInputSchema},
   output: {schema: AttendanceAuditFlagsOutputSchema},
   prompt: `You are an expert in identifying anomalies in employee attendance records.
 
@@ -61,7 +65,7 @@ const attendanceAuditFlagsPrompt = ai.definePrompt({
 
   Provide a clear reason for each flag, and the severity for the flag.  If there are no flags, return an empty array.
 
-  The current date is {{formatDate date=now}}.
+  The current date is {{now}}.
 
   Here are the attendance records:
   {{#each attendanceRecords}}
@@ -72,13 +76,6 @@ const attendanceAuditFlagsPrompt = ai.definePrompt({
   {{#each expectedAttendance}}
   - Employee ID: {{employeeId}}, Date: {{date}}
   {{/each}}`,
-  // Add a helper function to format the current date
-  templateHelpers: {
-    formatDate: function(options: {date: Date}) {
-      const date = new Date();
-      return date.toLocaleDateString();
-    },
-  },
 });
 
 const attendanceAuditFlagsFlow = ai.defineFlow(
@@ -90,8 +87,10 @@ const attendanceAuditFlagsFlow = ai.defineFlow(
   async input => {
     const {
       output,
-    } = await attendanceAuditFlagsPrompt(input);
+    } = await attendanceAuditFlagsPrompt({
+      ...input,
+      now: new Date().toLocaleDateString(),
+    });
     return output!;
   }
 );
-
