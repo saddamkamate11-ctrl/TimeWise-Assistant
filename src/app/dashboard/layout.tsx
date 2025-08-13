@@ -90,6 +90,7 @@ export default function DashboardLayout({
 
 
   const manualLogout = () => {
+    if (logoutTimer.current) clearTimeout(logoutTimer.current);
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("currentUser");
     router.push("/login");

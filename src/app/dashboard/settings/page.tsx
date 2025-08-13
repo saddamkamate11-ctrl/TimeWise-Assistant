@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -30,19 +30,23 @@ const initialUsers: User[] = [
 
 export default function SettingsPage() {
     const { toast } = useToast();
-    const [users, setUsers] = useState<User[]>(() => {
-        if (typeof window !== 'undefined') {
-            const savedUsers = localStorage.getItem('users');
-            return savedUsers ? JSON.parse(savedUsers) : initialUsers;
-        }
-        return initialUsers;
-    });
+    const [users, setUsers] = useState<User[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [currentUser, setCurrentUser] = useState<Partial<User>>({ name: '', email: '', role: 'Viewer', password: '' });
     const [showPassword, setShowPassword] = useState(false);
     
+    useEffect(() => {
+        const savedUsers = localStorage.getItem('users');
+        if (savedUsers) {
+            setUsers(JSON.parse(savedUsers));
+        } else {
+            setUsers(initialUsers);
+            localStorage.setItem('users', JSON.stringify(initialUsers));
+        }
+    }, []);
+
     const handleAddNew = () => {
         setEditingUser(null);
         setCurrentUser({ id: `U${String(users.length + 1).padStart(3, '0')}`, name: '', email: '', role: 'Viewer', password: '' });
@@ -61,6 +65,7 @@ export default function SettingsPage() {
         const updatedUsers = users.filter(u => u.id !== userId);
         setUsers(updatedUsers);
         localStorage.setItem('users', JSON.stringify(updatedUsers));
+        toast({ title: "User Deleted", description: "The user has been successfully deleted." });
     };
 
     const handleSave = () => {
@@ -81,6 +86,7 @@ export default function SettingsPage() {
         }
         setUsers(updatedUsers);
         localStorage.setItem('users', JSON.stringify(updatedUsers));
+        toast({ title: editingUser ? "User Updated" : "User Added", description: `The user has been successfully ${editingUser ? 'updated' : 'added'}.` });
         setIsModalOpen(false);
         setEditingUser(null);
     };
