@@ -131,32 +131,32 @@ export default function DashboardLayout({
                     <CollapsibleContent>
                         <SidebarMenuSub>
                             <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=employees">
-                                    <SidebarMenuSubButton isActive={pathname === '/dashboard' && (view === 'employees' || !view)}>
+                                 <Link href="/dashboard?view=employees" legacyBehavior passHref>
+                                    <SidebarMenuSubButton asChild isActive={pathname === '/dashboard' && (view === 'employees' || !view)}>
                                         <Users/>
                                         <span>Employees</span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                <Link href="/dashboard?view=attendance">
-                                    <SidebarMenuSubButton isActive={view === 'attendance'}>
+                                <Link href="/dashboard?view=attendance" legacyBehavior passHref>
+                                    <SidebarMenuSubButton asChild isActive={view === 'attendance'}>
                                         <FileClock/>
                                         <span>Attendance</span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=payroll">
-                                    <SidebarMenuSubButton isActive={view === 'payroll'}>
+                                 <Link href="/dashboard?view=payroll" legacyBehavior passHref>
+                                    <SidebarMenuSubButton asChild isActive={view === 'payroll'}>
                                         <Wallet/>
                                         <span>Payroll</span>
                                     </SidebarMenuSubButton>
                                 </Link>
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
-                                 <Link href="/dashboard?view=salary">
-                                    <SidebarMenuSubButton isActive={view === 'salary'}>
+                                 <Link href="/dashboard?view=salary" legacyBehavior passHref>
+                                    <SidebarMenuSubButton asChild isActive={view === 'salary'}>
                                         <DollarSign/>
                                         <span>Salary</span>
                                     </SidebarMenuSubButton>
