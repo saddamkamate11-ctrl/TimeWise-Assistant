@@ -13,29 +13,37 @@ import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, ShieldCheck, User }
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
 type User = {
   id: string;
   name: string;
   email: string;
   role: 'Admin' | 'Editor' | 'Viewer';
+  password?: string;
 };
 
 const initialUsers: User[] = [
-  { id: 'U001', name: 'Admin User', email: 'admin@timewise.com', role: 'Admin' },
-  { id: 'U002', name: 'Jane Doe', email: 'jane@example.com', role: 'Editor' },
+  { id: 'U001', name: 'Admin User', email: 'admin@timewise.com', role: 'Admin', password: 'password' },
+  { id: 'U002', name: 'Jane Doe', email: 'jane@example.com', role: 'Editor', password: 'password' },
 ];
 
-
 export default function SettingsPage() {
-    const [users, setUsers] = useState<User[]>(initialUsers);
+    const { toast } = useToast();
+    const [users, setUsers] = useState<User[]>(() => {
+        if (typeof window !== 'undefined') {
+            const savedUsers = localStorage.getItem('users');
+            return savedUsers ? JSON.parse(savedUsers) : initialUsers;
+        }
+        return initialUsers;
+    });
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
-    const [currentUser, setCurrentUser] = useState<Partial<User>>({ name: '', email: '', role: 'Viewer' });
+    const [currentUser, setCurrentUser] = useState<Partial<User>>({ name: '', email: '', role: 'Viewer', password: '' });
     
     const handleAddNew = () => {
         setEditingUser(null);
-        setCurrentUser({ id: `U${String(users.length + 1).padStart(3, '0')}`, name: '', email: '', role: 'Viewer' });
+        setCurrentUser({ id: `U${String(users.length + 1).padStart(3, '0')}`, name: '', email: '', role: 'Viewer', password: '' });
         setIsModalOpen(true);
     };
 
@@ -46,15 +54,29 @@ export default function SettingsPage() {
     };
 
     const handleDelete = (userId: string) => {
-        setUsers(users.filter(u => u.id !== userId));
+        const updatedUsers = users.filter(u => u.id !== userId);
+        setUsers(updatedUsers);
+        localStorage.setItem('users', JSON.stringify(updatedUsers));
     };
 
     const handleSave = () => {
-        if (editingUser) {
-            setUsers(users.map(u => u.id === editingUser.id ? { ...u, ...currentUser } as User : u));
-        } else {
-            setUsers([...users, currentUser as User]);
+        if (!currentUser.email || !currentUser.name || !currentUser.password) {
+            toast({
+                title: "Missing Fields",
+                description: "Please fill out all required fields.",
+                variant: "destructive"
+            });
+            return;
         }
+
+        let updatedUsers;
+        if (editingUser) {
+            updatedUsers = users.map(u => u.id === editingUser.id ? { ...u, ...currentUser } as User : u);
+        } else {
+            updatedUsers = [...users, currentUser as User];
+        }
+        setUsers(updatedUsers);
+        localStorage.setItem('users', JSON.stringify(updatedUsers));
         setIsModalOpen(false);
         setEditingUser(null);
     };
@@ -128,7 +150,7 @@ export default function SettingsPage() {
                                                 <DropdownMenuItem onClick={() => handleEdit(user)}><Edit className="mr-2 h-4 w-4" />Edit</DropdownMenuItem>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" className="w-full justify-start px-2 py-1.5 text-sm font-normal text-red-500 hover:bg-red-500/10 hover:text-red-600">
+                                                        <Button variant="ghost" className="w-full justify-start px-2 py-1.5 text-sm font-normal text-red-500 hover:bg-red-500/10 hover:text-red-600" disabled={user.role === 'Admin'}>
                                                             <Trash2 className="mr-2 h-4 w-4" />Delete
                                                         </Button>
                                                     </AlertDialogTrigger>
@@ -165,7 +187,11 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="email">Email Address</Label>
-                            <Input id="email" type="email" value={currentUser.email} onChange={handleInputChange} placeholder="e.g. john.doe@example.com" />
+                            <Input id="email" type="email" value={currentUser.email} onChange={handleInputChange} placeholder="e.g. john.doe@example.com" disabled={!!editingUser} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="password">Password</Label>
+                            <Input id="password" type="password" value={currentUser.password} onChange={handleInputChange} placeholder="Enter a secure password" />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="role">Role</Label>

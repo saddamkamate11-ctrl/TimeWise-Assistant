@@ -21,6 +21,11 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
+type UserInfo = {
+    name: string;
+    email: string;
+}
+
 export default function DashboardLayout({
   children,
 }: {
@@ -29,11 +34,13 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const { toast } = useToast();
   const logoutTimer = useRef<NodeJS.Timeout>();
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("currentUser");
     router.push("/login");
     toast({
         title: "Session Expired",
@@ -50,10 +57,13 @@ export default function DashboardLayout({
 
   useEffect(() => {
     const loggedIn = localStorage.getItem("isLoggedIn");
-    if (loggedIn !== "true") {
+    const user = localStorage.getItem("currentUser");
+
+    if (loggedIn !== "true" || !user) {
       router.push("/login");
     } else {
       setIsAuthenticated(true);
+      setUserInfo(JSON.parse(user));
       resetTimer();
 
       window.addEventListener("mousemove", resetTimer);
@@ -75,6 +85,7 @@ export default function DashboardLayout({
 
   const manualLogout = () => {
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("currentUser");
     router.push("/login");
   };
 
@@ -129,12 +140,12 @@ export default function DashboardLayout({
           </SidebarMenu>
           <div className="flex items-center gap-3 p-2">
             <Avatar className="h-10 w-10">
-              <AvatarImage src="https://placehold.co/40x40.png" alt="Admin" data-ai-hint="profile person" />
-              <AvatarFallback>A</AvatarFallback>
+              <AvatarImage src="https://placehold.co/40x40.png" alt={userInfo?.name} data-ai-hint="profile person" />
+              <AvatarFallback>{userInfo?.name?.charAt(0) ?? 'U'}</AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-semibold">Admin User</p>
-              <p className="text-xs text-muted-foreground">admin@timewise.com</p>
+              <p className="text-sm font-semibold">{userInfo?.name}</p>
+              <p className="text-xs text-muted-foreground">{userInfo?.email}</p>
             </div>
           </div>
         </SidebarFooter>

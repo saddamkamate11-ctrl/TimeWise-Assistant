@@ -4,20 +4,45 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRouter } from 'next/navigation';
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'Admin' | 'Editor' | 'Viewer';
+  password?: string;
+};
+
+const initialUsers: User[] = [
+  { id: 'U001', name: 'Admin User', email: 'admin@timewise.com', role: 'Admin', password: 'password' },
+  { id: 'U002', name: 'Jane Doe', email: 'jane@example.com', role: 'Editor', password: 'password' },
+];
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [users, setUsers] = useState<User[]>(initialUsers);
+
+  useEffect(() => {
+    const savedUsers = localStorage.getItem('users');
+    if (savedUsers) {
+      setUsers(JSON.parse(savedUsers));
+    } else {
+      localStorage.setItem('users', JSON.stringify(initialUsers));
+    }
+  }, []);
 
   const handleLogin = () => {
-    // Basic validation
-    if (email === 'admin@timewise.com' && password === 'password') {
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (user) {
       localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('currentUser', JSON.stringify({name: user.name, email: user.email}));
       router.push('/dashboard');
     } else {
       setError('Invalid credentials. Please try again.');
