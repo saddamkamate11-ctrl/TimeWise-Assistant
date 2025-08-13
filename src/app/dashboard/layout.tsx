@@ -19,6 +19,9 @@ import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { auth } from "@/lib/firebase";
+import type { User } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 
 export default function DashboardLayout({
   children,
@@ -27,23 +30,32 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loggedIn = localStorage.getItem("isLoggedIn");
-    if (loggedIn !== "true") {
-      router.push("/login");
-    } else {
-      setIsAuthenticated(true);
-    }
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        router.push("/login");
+      } else {
+        setUser(currentUser);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    router.push("/login");
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/login");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   };
 
-  if (!isAuthenticated) {
+  if (loading || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Loading...</p>
@@ -94,12 +106,12 @@ export default function DashboardLayout({
           </SidebarMenu>
           <div className="flex items-center gap-3 p-2">
             <Avatar className="h-10 w-10">
-              <AvatarImage src="https://placehold.co/40x40.png" alt="Admin" data-ai-hint="profile person" />
-              <AvatarFallback>A</AvatarFallback>
+              <AvatarImage src={user.photoURL || "https://placehold.co/40x40.png"} alt={user.displayName || "User"} data-ai-hint="profile person" />
+              <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-semibold">Admin User</p>
-              <p className="text-xs text-muted-foreground">admin@timewise.com</p>
+              <p className="text-sm font-semibold">{user.displayName || "User"}</p>
+              <p className="text-xs text-muted-foreground">{user.email}</p>
             </div>
           </div>
         </SidebarFooter>
