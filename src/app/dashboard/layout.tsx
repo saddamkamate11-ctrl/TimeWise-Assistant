@@ -14,11 +14,12 @@ import {
   SidebarFooter,
   SidebarMenuSub,
   SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown } from "lucide-react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -36,6 +37,7 @@ export default function DashboardLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const { toast } = useToast();
@@ -101,6 +103,8 @@ export default function DashboardLayout({
     );
   }
 
+  const view = searchParams.get('view');
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -128,7 +132,7 @@ export default function DashboardLayout({
                         <SidebarMenuSub>
                             <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=employees">
-                                    <SidebarMenuSubButton isActive={pathname === '/dashboard' && (router.query?.view === 'employees' || !router.query?.view)}>
+                                    <SidebarMenuSubButton isActive={pathname === '/dashboard' && (view === 'employees' || !view)}>
                                         <Users/>
                                         <span>Employees</span>
                                     </SidebarMenuSubButton>
@@ -136,7 +140,7 @@ export default function DashboardLayout({
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                 <Link href="/dashboard?view=attendance">
-                                    <SidebarMenuSubButton isActive={router.query?.view === 'attendance'}>
+                                    <SidebarMenuSubButton isActive={view === 'attendance'}>
                                         <FileClock/>
                                         <span>Attendance</span>
                                     </SidebarMenuSubButton>
@@ -144,7 +148,7 @@ export default function DashboardLayout({
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=payroll">
-                                    <SidebarMenuSubButton isActive={router.query?.view === 'payroll'}>
+                                    <SidebarMenuSubButton isActive={view === 'payroll'}>
                                         <Wallet/>
                                         <span>Payroll</span>
                                     </SidebarMenuSubButton>
@@ -152,7 +156,7 @@ export default function DashboardLayout({
                             </SidebarMenuSubItem>
                              <SidebarMenuSubItem>
                                  <Link href="/dashboard?view=salary">
-                                    <SidebarMenuSubButton isActive={router.query?.view === 'salary'}>
+                                    <SidebarMenuSubButton isActive={view === 'salary'}>
                                         <DollarSign/>
                                         <span>Salary</span>
                                     </SidebarMenuSubButton>
