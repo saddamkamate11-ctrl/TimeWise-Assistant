@@ -45,7 +45,6 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@timewise.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -57,7 +56,6 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 value={password}
-                placeholder="password"
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
