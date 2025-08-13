@@ -17,8 +17,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardLayout({
   children,
@@ -28,6 +29,24 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { toast } = useToast();
+  const logoutTimer = useRef<NodeJS.Timeout>();
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem("isLoggedIn");
+    router.push("/login");
+    toast({
+        title: "Session Expired",
+        description: "You have been logged out due to inactivity.",
+    })
+  }, [router, toast]);
+  
+  const resetTimer = useCallback(() => {
+    if (logoutTimer.current) {
+      clearTimeout(logoutTimer.current);
+    }
+    logoutTimer.current = setTimeout(handleLogout, 10 * 60 * 1000); // 10 minutes
+  }, [handleLogout]);
 
   useEffect(() => {
     const loggedIn = localStorage.getItem("isLoggedIn");
@@ -35,10 +54,26 @@ export default function DashboardLayout({
       router.push("/login");
     } else {
       setIsAuthenticated(true);
-    }
-  }, [router]);
+      resetTimer();
 
-  const handleLogout = () => {
+      window.addEventListener("mousemove", resetTimer);
+      window.addEventListener("keydown", resetTimer);
+      window.addEventListener("click", resetTimer);
+      window.addEventListener("scroll", resetTimer);
+    }
+    
+    return () => {
+        if(logoutTimer.current) clearTimeout(logoutTimer.current);
+        window.removeEventListener("mousemove", resetTimer);
+        window.removeEventListener("keydown", resetTimer);
+        window.removeEventListener("click", resetTimer);
+        window.removeEventListener("scroll", resetTimer);
+    };
+
+  }, [router, resetTimer]);
+
+
+  const manualLogout = () => {
     localStorage.removeItem("isLoggedIn");
     router.push("/login");
   };
@@ -86,7 +121,7 @@ export default function DashboardLayout({
                 </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-               <SidebarMenuButton onClick={handleLogout}>
+               <SidebarMenuButton onClick={manualLogout}>
                 <LogOut />
                 <span>Logout</span>
               </SidebarMenuButton>
