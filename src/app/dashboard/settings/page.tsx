@@ -119,11 +119,13 @@ export default function SettingsPage() {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Contact Information</DialogTitle>
-                        <DialogDescription>
-                            <p>The app is created by Iv-Tech Solutions.</p>
-                            <p>For future updates, contact: 8766988543</p>
-                            <p>Developer: Saddam Kamate</p>
-                            <p>Version: 1.0</p>
+                        <DialogDescription asChild>
+                           <div>
+                                <div>The app is created by Iv-Tech Solutions.</div>
+                                <div>For future updates, contact: 8766988543</div>
+                                <div>Developer: Saddam Kamate</div>
+                                <div>Version: 1.0</div>
+                            </div>
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
