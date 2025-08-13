@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, ShieldCheck, User } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Trash2, Edit, UserPlus, ShieldCheck, User, Eye, EyeOff } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,16 +40,19 @@ export default function SettingsPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [currentUser, setCurrentUser] = useState<Partial<User>>({ name: '', email: '', role: 'Viewer', password: '' });
+    const [showPassword, setShowPassword] = useState(false);
     
     const handleAddNew = () => {
         setEditingUser(null);
         setCurrentUser({ id: `U${String(users.length + 1).padStart(3, '0')}`, name: '', email: '', role: 'Viewer', password: '' });
+        setShowPassword(false);
         setIsModalOpen(true);
     };
 
     const handleEdit = (user: User) => {
         setEditingUser(user);
         setCurrentUser(user);
+        setShowPassword(false);
         setIsModalOpen(true);
     };
 
@@ -191,7 +194,13 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="password">Password</Label>
-                            <Input id="password" type="password" value={currentUser.password} onChange={handleInputChange} placeholder="Enter a secure password" />
+                            <div className="relative">
+                                <Input id="password" type={showPassword ? 'text' : 'password'} value={currentUser.password} onChange={handleInputChange} placeholder="Enter a secure password" />
+                                <Button type="button" variant="ghost" size="icon" className="absolute top-0 right-0 h-full px-3 py-2 hover:bg-transparent" onClick={() => setShowPassword(!showPassword)}>
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    <span className="sr-only">{showPassword ? 'Hide password' : 'Show password'}</span>
+                                </Button>
+                            </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="role">Role</Label>
