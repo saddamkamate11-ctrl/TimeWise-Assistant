@@ -12,14 +12,17 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarFooter,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, LogOut, Settings, Users, FileClock, Wallet, DollarSign, ChevronDown } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
 type UserInfo = {
     name: string;
@@ -37,6 +40,7 @@ export default function DashboardLayout({
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const { toast } = useToast();
   const logoutTimer = useRef<NodeJS.Timeout>();
+  const [isDashboardOpen, setIsDashboardOpen] = useState(true);
 
   const handleLogout = useCallback(() => {
     localStorage.removeItem("isLoggedIn");
@@ -112,12 +116,51 @@ export default function DashboardLayout({
         <SidebarContent className="flex-1">
           <SidebarMenu>
             <SidebarMenuItem>
-                <Link href="/dashboard" className="w-full">
-                    <SidebarMenuButton tooltip="Dashboard" isActive={pathname === '/dashboard'}>
-                        <LayoutDashboard />
-                        <span>Dashboard</span>
-                    </SidebarMenuButton>
-                </Link>
+                 <Collapsible open={isDashboardOpen} onOpenChange={setIsDashboardOpen}>
+                    <CollapsibleTrigger asChild>
+                         <SidebarMenuButton tooltip="Dashboard" isActive={pathname.startsWith('/dashboard')}>
+                            <LayoutDashboard />
+                            <span>Dashboard</span>
+                            <ChevronDown className="ml-auto h-4 w-4 transition-transform data-[state=open]:rotate-180" />
+                        </SidebarMenuButton>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                        <SidebarMenuSub>
+                            <SidebarMenuSubItem>
+                                 <Link href="/dashboard?view=employees">
+                                    <SidebarMenuSubButton isActive={pathname === '/dashboard' && (router.query?.view === 'employees' || !router.query?.view)}>
+                                        <Users/>
+                                        <span>Employees</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                             <SidebarMenuSubItem>
+                                <Link href="/dashboard?view=attendance">
+                                    <SidebarMenuSubButton isActive={router.query?.view === 'attendance'}>
+                                        <FileClock/>
+                                        <span>Attendance</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                             <SidebarMenuSubItem>
+                                 <Link href="/dashboard?view=payroll">
+                                    <SidebarMenuSubButton isActive={router.query?.view === 'payroll'}>
+                                        <Wallet/>
+                                        <span>Payroll</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                             <SidebarMenuSubItem>
+                                 <Link href="/dashboard?view=salary">
+                                    <SidebarMenuSubButton isActive={router.query?.view === 'salary'}>
+                                        <DollarSign/>
+                                        <span>Salary</span>
+                                    </SidebarMenuSubButton>
+                                </Link>
+                            </SidebarMenuSubItem>
+                        </SidebarMenuSub>
+                    </CollapsibleContent>
+                </Collapsible>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
