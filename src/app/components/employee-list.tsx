@@ -147,8 +147,14 @@ export default function EmployeeList() {
                 <Input id="role" value={newEmployee.role} onChange={handleInputChange} placeholder="e.g. Software Engineer"/>
               </div>
                <div className="space-y-2">
-                <Label htmlFor="avatar">Avatar URL</Label>
-                <Input id="avatar" value={newEmployee.avatar} onChange={handleInputChange} placeholder="https://placehold.co/100x100.png"/>
+                <Label htmlFor="avatar">Employee Photo URL</Label>
+                <div className="flex items-center gap-4">
+                    <Avatar className="h-16 w-16">
+                      <AvatarImage src={newEmployee.avatar} alt="Avatar Preview" data-ai-hint="person" />
+                      <AvatarFallback>?</AvatarFallback>
+                    </Avatar>
+                    <Input className="flex-1" id="avatar" value={newEmployee.avatar} onChange={handleInputChange} placeholder="https://placehold.co/100x100.png"/>
+                </div>
               </div>
             </div>
             <DialogFooter>
