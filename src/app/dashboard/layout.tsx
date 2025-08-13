@@ -110,11 +110,14 @@ export default function DashboardLayout({
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-3 py-2">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="size-8 text-primary shrink-0">
               <path d="M12 2C6.486 2 2 6.486 2 12C2 17.514 6.486 22 12 22C17.514 22 22 17.514 22 12C22 6.486 17.514 2 12 2ZM12 20C7.589 20 4 16.411 4 12C4 7.589 7.589 4 12 4C16.411 4 20 7.589 20 12C20 16.411 16.411 20 12 20Z"></path>
               <path d="M13 12L16.293 15.293L14.879 16.707L11 13V7H13V12Z"></path>
             </svg>
-            <h1 className="text-xl font-headline font-bold">TimeWise</h1>
+            <div className="flex flex-col">
+                <h1 className="text-xl font-headline font-bold">TimeWise</h1>
+                <p className="text-xs text-muted-foreground">by Iv-Tech Solution</p>
+            </div>
           </div>
         </SidebarHeader>
         <SidebarContent className="flex-1">
