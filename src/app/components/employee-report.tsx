@@ -4,11 +4,15 @@
 import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { User, Calendar, Banknote, HandCoins, CalendarOff, FileText } from 'lucide-react';
+import { User, Calendar, FileText, ChevronDown } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { employees, salaries, leaves, advances } from '@/lib/data';
 import { getMonth, getYear, differenceInBusinessDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 5 }, (_, i) => (currentYear - i).toString());
@@ -98,6 +102,63 @@ export default function EmployeeReport() {
         };
     }, [selectedEmployeeId, selectedYear]);
 
+    const handleDownloadPDF = () => {
+        if (!reportData) return;
+        const doc = new jsPDF();
+        
+        doc.text(`Financial Report for ${reportData.employee.name} - ${selectedYear}`, 14, 16);
+        doc.setFontSize(10);
+        doc.text(`Employee ID: ${reportData.employee.id}`, 14, 24);
+        doc.text(`Base Salary: ${formatCurrency(reportData.monthlySalary)} / month`, 14, 30);
+        doc.text(`Total Net Pay ${selectedYear}: ${formatCurrency(reportData.totalAnnualPay)}`, 14, 36);
+
+        autoTable(doc, {
+            startY: 45,
+            head: [['Month', 'Gross Salary', 'Unpaid Leave', 'Salary Advance', 'Total Deductions', 'Net Pay']],
+            body: reportData.monthlyBreakdown.map(row => [
+                row.month,
+                formatCurrency(row.grossSalary),
+                formatCurrency(row.leaveDeductions),
+                formatCurrency(row.advanceDeductions),
+                formatCurrency(row.totalDeductions),
+                formatCurrency(row.netPay)
+            ]),
+            headStyles: { fillColor: [33, 150, 243] }
+        });
+
+        doc.save(`financial_report_${reportData.employee.name}_${selectedYear}.pdf`);
+    };
+
+    const handleDownloadExcel = () => {
+        if (!reportData) return;
+
+        const worksheetData = reportData.monthlyBreakdown.map(row => ({
+            Month: row.month,
+            'Gross Salary': row.grossSalary,
+            'Unpaid Leave': row.leaveDeductions,
+            'Salary Advance': row.advanceDeductions,
+            'Total Deductions': row.totalDeductions,
+            'Net Pay': row.netPay
+        }));
+        
+        const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Financial Report');
+
+        // Add summary info at the top
+        XLSX.utils.sheet_add_aoa(worksheet, [
+            [`Financial Report for ${reportData.employee.name} - ${selectedYear}`],
+            [`Employee ID: ${reportData.employee.id}`],
+            [`Base Salary: ${formatCurrency(reportData.monthlySalary)} / month`],
+            [`Total Net Pay ${selectedYear}: ${formatCurrency(reportData.totalAnnualPay)}`],
+            [] // Empty row for spacing
+        ], { origin: 'A1' });
+
+
+        XLSX.writeFile(workbook, `financial_report_${reportData.employee.name}_${selectedYear}.xlsx`);
+    };
+
+
     return (
         <div className="grid gap-6">
             <Card>
@@ -143,7 +204,19 @@ export default function EmployeeReport() {
                                 <CardTitle>Report for {reportData.employee.name}</CardTitle>
                                 <CardDescription>Financial summary for the year {selectedYear}.</CardDescription>
                             </div>
-                             <Button variant="outline"><FileText className="mr-2"/>Download PDF</Button>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline">
+                                        <FileText className="mr-2"/>
+                                        Download Report
+                                        <ChevronDown className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={handleDownloadPDF}>Download as PDF</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleDownloadExcel}>Download as Excel</DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -201,4 +274,3 @@ export default function EmployeeReport() {
         </div>
     );
 }
-
