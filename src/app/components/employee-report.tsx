@@ -8,6 +8,7 @@ import { User, Calendar, Banknote, HandCoins, CalendarOff, FileText } from 'luci
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { employees, salaries, leaves, advances } from '@/lib/data';
 import { getMonth, getYear, differenceInBusinessDays } from 'date-fns';
+import { Button } from '@/components/ui/button';
 
 const currentYear = new Date().getFullYear();
 const years = Array.from({ length: 5 }, (_, i) => (currentYear - i).toString());
