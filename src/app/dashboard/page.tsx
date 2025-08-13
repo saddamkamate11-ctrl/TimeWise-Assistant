@@ -13,10 +13,13 @@ import AdvanceSalary from '../components/advance-salary';
 import EmployeeReport from '../components/employee-report';
 import DailyAttendance from '../components/daily-attendance';
 import ShiftManagement from '../components/shift-management';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { useState } from 'react';
 
 export default function DashboardPage() {
   const searchParams = useSearchParams();
   const view = searchParams.get('view') || 'employees';
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const renderContent = () => {
     switch(view) {
@@ -75,9 +78,29 @@ export default function DashboardPage() {
              <SidebarTrigger className="md:hidden"/>
             <h2 className="text-2xl font-headline font-bold">{getTitle()}</h2>
           </div>
-          <Button variant="outline">
-            Need help?
-          </Button>
+          <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
+            <DialogTrigger asChild>
+                <Button variant="outline">
+                    Need help?
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Contact Information</DialogTitle>
+                    <DialogDescription>
+                        <p>The app is created by Iv-Tech Solutions.</p>
+                        <p>For future updates, contact: 8766988543</p>
+                        <p>Developer: Saddam Kamate</p>
+                        <p>Version: 1.0</p>
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button>Close</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </header>
         <main className="p-4 lg:p-6 flex-1">
           {renderContent()}

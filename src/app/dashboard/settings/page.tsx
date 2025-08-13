@@ -5,7 +5,7 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -38,6 +38,7 @@ export default function SettingsPage() {
         return initialUsers;
     });
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isHelpOpen, setIsHelpOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [currentUser, setCurrentUser] = useState<Partial<User>>({ name: '', email: '', role: 'Viewer', password: '' });
     const [showPassword, setShowPassword] = useState(false);
@@ -109,9 +110,29 @@ export default function SettingsPage() {
                 <SidebarTrigger className="md:hidden"/>
                 <h2 className="text-2xl font-headline font-bold">Settings</h2>
             </div>
-            <Button variant="outline">
-                Need help?
-            </Button>
+            <Dialog open={isHelpOpen} onOpenChange={setIsHelpOpen}>
+                <DialogTrigger asChild>
+                    <Button variant="outline">
+                        Need help?
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Contact Information</DialogTitle>
+                        <DialogDescription>
+                            <p>The app is created by Iv-Tech Solutions.</p>
+                            <p>For future updates, contact: 8766988543</p>
+                            <p>Developer: Saddam Kamate</p>
+                            <p>Version: 1.0</p>
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button>Close</Button>
+                        </DialogClose>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </header>
         <main className="p-4 lg:p-6 flex-1">
             <Card>
