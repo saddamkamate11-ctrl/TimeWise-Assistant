@@ -11,7 +11,6 @@ import { getMonth, getYear, differenceInBusinessDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 
 const currentYear = new Date().getFullYear();
@@ -102,8 +101,10 @@ export default function EmployeeReport() {
         };
     }, [selectedEmployeeId, selectedYear]);
 
-    const handleDownloadPDF = () => {
+    const handleDownloadPDF = async () => {
         if (!reportData) return;
+        
+        const { default: autoTable } = await import('jspdf-autotable');
         const doc = new jsPDF();
         
         doc.text(`Financial Report for ${reportData.employee.name} - ${selectedYear}`, 14, 16);
